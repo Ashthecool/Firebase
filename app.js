@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, orderBy, query, serverTimestamp }
+import { getFirestore, collection, addDoc, onSnapshot, orderBy, query, serverTimestamp, deleteDoc, doc }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // ── PASTE YOUR FIREBASE CONFIG HERE ──────────────────────────────────────
@@ -63,6 +63,50 @@ onSnapshot(q, snap => {
         <p class="quote-text">${escHtml(d.quote)}</p>
         ${d.source ? `<p class="quote-source">— ${escHtml(d.source)}</p>` : ""}
         <p class="quote-time">${time}</p>
+        <button class="delete-btn" onclick="deleteQuote('${doc.id}')">✖️</button>
       </div>`;
   }).join("");
 });
+
+export async function deleteQuote(id) {
+  const allCards = document.querySelectorAll('.quote-card');
+  let targetCard = null;
+  
+  allCards.forEach(c => {
+    if (c.querySelector(`[onclick*='${id}']`)) {
+      targetCard = c;
+    }
+  });
+
+  if (!targetCard) {
+    if (!confirm("Are you sure you want to delete this quote?")) return false;
+    try {
+      await deleteDoc(doc(db, "quotes", id));
+      status.textContent = "Quote deleted successfully!";
+      setTimeout(() => status.textContent = "", 2000);
+      return true;
+    } catch (e) {
+      status.textContent = "Error deleting quote: " + e.message;
+      return false;
+    }
+  }
+
+  if (!confirm("Are you sure you want to delete this quote?")) return false;
+
+  targetCard.classList.add("burning");
+  targetCard.style.pointerEvents = 'none';
+  const deleteBtn = targetCard.querySelector('.delete-btn');
+  if (deleteBtn) deleteBtn.style.display = 'none';
+  
+  setTimeout(async () => {
+    try {
+      await deleteDoc(doc(db, "quotes", id));
+      status.textContent = "Quote deleted successfully!";
+      setTimeout(() => status.textContent = "", 2000);
+    } catch (e) {
+      status.textContent = "Error deleting quote: " + e.message;
+    }
+  }, 1200);
+}
+
+window.deleteQuote = deleteQuote;
