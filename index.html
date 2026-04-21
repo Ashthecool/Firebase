@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote Board</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Quote Board</h1>
+
+<div class="form-grid">
+  <textarea id="quoteInput" placeholder="Write your quote here…"></textarea>
+  <textarea id="sourceInput" placeholder="Source (author, book, etc.)…"></textarea>
+</div>
+
+<button id="submitBtn" onclick="addQuote()">Add Quote</button>
+<div class="status" id="status"></div>
+
+<div class="quotes-grid" id="quotesGrid">
+  <p class="empty">No quotes yet. Add one above.</p>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
